@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turbolesen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#DCE6F6; --bg2:#C9D7EF; --card:#FFFFFF; --card-back:#F1F5FC;
+  --ink:#16213A; --muted:#55627D; --line:#BCCBE6; --edge:#A6BADF;
+  --blue:#2454B5; --yellow:#FFC72C; --yellow-ink:#221C05; --yellow-edge:#D39E00;
+  --red:#C8203A; --scrim:rgba(22,33,58,.45);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1526; --bg2:#16223C; --card:#1C2945; --card-back:#16213A;
+    --ink:#EEF2FB; --muted:#9AA8C6; --line:#2B3B60; --edge:#060B16;
+    --blue:#8BAEF8; --yellow:#FFCC3D; --yellow-ink:#221C05; --yellow-edge:#9C7600;
+    --red:#FF7385; --scrim:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1526; --bg2:#16223C; --card:#1C2945; --card-back:#16213A;
+  --ink:#EEF2FB; --muted:#9AA8C6; --line:#2B3B60; --edge:#060B16;
+  --blue:#8BAEF8; --yellow:#FFCC3D; --yellow-ink:#221C05; --yellow-edge:#9C7600;
+  --red:#FF7385; --scrim:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:"Andika",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:18px;line-height:1.45;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  -webkit-text-size-adjust:100%;
+}
+body.noscroll{overflow:hidden}
+main{max-width:620px;margin:0 auto;padding:18px 18px 48px}
+.screen[hidden]{display:none}
+h1,h2,h3{line-height:1.2}
+button{font:inherit;color:inherit}
+input,textarea{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* Buttons */
+.btn{
+  appearance:none;border:0;border-radius:16px;padding:13px 18px;
+  font-weight:700;font-size:1.05rem;cursor:pointer;
+  background:var(--card);color:var(--ink);
+  box-shadow:0 4px 0 var(--edge);
+  transition:transform .06s ease,box-shadow .06s ease;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.btn:disabled{opacity:.35;cursor:default;transform:none;box-shadow:0 4px 0 var(--edge)}
+.btn.primary{background:var(--yellow);color:var(--yellow-ink);box-shadow:0 4px 0 var(--yellow-edge)}
+.btn.primary:active{box-shadow:0 1px 0 var(--yellow-edge)}
+.btn.danger{color:var(--red)}
+.btn.small{padding:9px 14px;font-size:.95rem;border-radius:12px}
+.btn.block{width:100%}
+.btn.big{
+  width:100%;padding:16px 18px 18px;font-size:1.6rem;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+}
+.btn.big small{font-size:1rem;font-weight:400;opacity:.85}
+
+/* Card stack */
+.stack{position:relative;margin:0 auto}
+.stack .card{
+  position:absolute;inset:0;border-radius:20px;
+  background:var(--card-back);border:2px solid var(--line);
+}
+.stack .b1{transform:translate(7px,7px) rotate(1.7deg)}
+.stack .b2{transform:translate(-8px,13px) rotate(-2.3deg)}
+.stack .b3{transform:translate(5px,19px) rotate(2.9deg)}
+.stack .front{
+  background:var(--card);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 0 var(--edge);overflow:hidden;
+}
+.stack[data-depth="0"] .b1,.stack[data-depth="0"] .b2,.stack[data-depth="0"] .b3,
+.stack[data-depth="1"] .b2,.stack[data-depth="1"] .b3,
+.stack[data-depth="2"] .b3{display:none}
+.card.fly{
+  background:var(--card);display:flex;align-items:center;justify-content:center;
+  z-index:5;pointer-events:none;overflow:hidden;
+  animation:fly .2s ease-in forwards;
+}
+@keyframes fly{to{transform:translate(-118%,-4%) rotate(-11deg);opacity:0}}
+.front.pop{animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.95)}to{transform:none}}
+
+.word{display:inline-block;white-space:nowrap;font-weight:700;line-height:1.2;letter-spacing:.01em}
+.syl.u{
+  text-decoration-line:underline;text-decoration-thickness:.075em;
+  text-underline-offset:.16em;text-decoration-color:var(--blue);
+  text-decoration-skip-ink:none;
+}
+
+/* Home */
+.hero{padding:22px 0 8px}
+.hero .stack{width:min(86vw,440px);aspect-ratio:5/3;transform:rotate(-1.5deg)}
+.home-record{text-align:center;color:var(--muted);margin:30px 0 16px;min-height:1.45em}
+.home-record b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 18px}
+.tile .ic{font-size:2rem;line-height:1}
+
+/* Sub-screen header */
+.bar{display:flex;align-items:center;gap:14px;margin:4px 0 20px}
+.bar h1{font-size:1.7rem;margin:0}
+section h2{font-size:1.15rem;margin:28px 0 10px}
+.muted{color:var(--muted)}
+.note{font-size:.95rem;color:var(--muted);margin:8px 0 0}
+
+/* Segmented control */
+.seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;gap:4px}
+.seg button{
+  flex:1;border:0;background:transparent;padding:10px 6px;border-radius:10px;
+  font-weight:700;cursor:pointer;color:var(--muted);
+}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--edge)}
+
+/* Panels & lists */
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.rank-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rank-list li{
+  display:grid;grid-template-columns:2.6rem 1fr auto;align-items:center;gap:8px;
+  background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;
+}
+.rank-list .pos{font-weight:700;font-size:1.15rem;text-align:center}
+.rank-list .time{font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.rank-list .date{color:var(--muted);font-size:.95rem}
+.rank-list li.latest{border-color:var(--blue)}
+.chart svg{display:block;width:100%;height:auto}
+.empty{text-align:center;padding:26px 16px;color:var(--muted)}
+.empty .btn{margin-top:14px}
+
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.summary div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.summary b{display:block;font-size:1.6rem;line-height:1.1}
+.summary span{color:var(--muted);font-size:.95rem}
+
+.stat-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.stat-list li{
+  display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;
+  padding:10px 14px;background:var(--card);border:2px solid var(--line);border-radius:14px;
+}
+.stat-list .w{font-weight:700;font-size:1.2rem}
+.stat-list .t{font-weight:700;font-variant-numeric:tabular-nums}
+.stat-list .meter{grid-column:1/-1;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin-top:6px}
+.stat-list .meter i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.stat-list .n{grid-column:1/-1;font-size:.85rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700}
+.chip small{font-weight:400;color:var(--muted);margin-left:6px}
+
+/* Words */
+.add-row{display:flex;gap:10px}
+.field{
+  flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:2px solid var(--line);
+  background:var(--card);font-size:1.05rem;
+}
+.field:focus{outline:none;border-color:var(--blue)}
+textarea.field{width:100%;min-height:180px;resize:vertical}
+.word-list{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word-list button{
+  width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;
+  padding:9px 12px;cursor:pointer;font-size:1.05rem;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.word-list .hy{color:var(--muted);font-weight:400}
+.word-list .tag{font-size:.75rem;font-weight:400;color:var(--blue);white-space:nowrap}
+.banner{background:var(--card);border:2px dashed var(--blue);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.banner p{margin:0 0 10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+/* Settings */
+.setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:2px solid var(--line)}
+.setting:last-child{border-bottom:0}
+.setting p{margin:2px 0 0;font-size:.92rem;color:var(--muted)}
+.switch{
+  flex:none;width:58px;height:34px;border-radius:17px;border:0;background:var(--bg2);
+  position:relative;cursor:pointer;transition:background .15s;
+}
+.switch::after{
+  content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;
+  background:var(--card);box-shadow:0 2px 0 var(--edge);transition:transform .15s;
+}
+.switch[aria-checked="true"]{background:var(--blue)}
+.switch[aria-checked="true"]::after{transform:translateX(24px)}
+.preview{margin-top:12px}
+.preview .stack{width:100%;max-width:340px;aspect-ratio:5/2;margin:0}
+.preview .word{font-size:2.2rem}
+
+/* Game */
+.game{
+  position:fixed;inset:0;z-index:20;background:var(--bg);
+  display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.game[hidden]{display:none}
+.game-top{display:flex;align-items:center;gap:14px;min-height:48px}
+.game-top .grow{flex:1}
+.track{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--blue);border-radius:5px;transition:width .12s}
+.count-label{font-size:.95rem;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.clock{font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
+.clock[hidden]{display:none}
+.icon-btn{width:46px;height:46px;padding:0;border-radius:14px;display:inline-flex;align-items:center;justify-content:center}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer;min-height:0}
+.stage .stack{width:min(92vw,780px,96vh);aspect-ratio:5/3;max-height:62vh}
+@media (orientation: portrait) and (max-width: 700px){.stage .stack{aspect-ratio:5/4}}
+.countdown{font-weight:700;color:var(--blue);font-size:min(30vw,170px);line-height:1}
+.hint{color:var(--muted);text-align:center;min-height:1.45em;margin:0}
+.game-bottom{display:flex;justify-content:space-between;align-items:center;min-height:58px}
+
+.result{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 0;text-align:center}
+.result[hidden]{display:none}
+.result h2{font-size:2rem;margin:0}
+.result h2.rec{color:var(--red)}
+.result .stack{width:min(86vw,460px);aspect-ratio:5/3;margin:6px auto 18px}
+.result .big-time{font-weight:700;font-size:min(17vw,110px);font-variant-numeric:tabular-nums;line-height:1}
+.result .sub{color:var(--muted);margin:0}
+.result .slow{max-width:520px}
+.result .slow p{margin:6px 0 10px;color:var(--muted)}
+.result .chips{justify-content:center}
+.result .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.result .row .btn{min-width:200px}
+
+/* Overlays */
+.overlay{
+  position:fixed;inset:0;z-index:50;background:var(--scrim);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.overlay[hidden]{display:none}
+.dialog{
+  width:min(100%,440px);background:var(--card);border-radius:22px;padding:22px;
+  box-shadow:0 6px 0 var(--edge);max-height:90vh;overflow:auto;
+}
+.dialog h3{margin:0 0 10px;font-size:1.4rem}
+.dialog p{margin:0 0 12px}
+.dialog label{display:block;font-weight:700;margin:12px 0 6px}
+.dialog .field{width:100%}
+.dialog .err{color:var(--red);font-size:.95rem;min-height:1.3em;margin:8px 0 0}
+.dialog .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+.dialog .btns .spacer{flex:1}
+.label-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.link-btn{border:0;background:none;color:var(--blue);font-weight:700;font-size:.95rem;cursor:pointer;padding:12px 0 6px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media (prefers-reduced-motion: reduce){
+  .card.fly{display:none}
+  .front.pop{animation:none}
+  .btn,.switch,.switch::after,.track i{transition:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <!-- Home -->
+  <section id="home" class="screen">
+    <div class="hero">
+      <div class="stack" data-depth="3" aria-hidden="true">
+        <div class="card b3"></div><div class="card b2"></div><div class="card b1"></div>
+        <div class="card front" id="heroCard"><span class="word" id="heroWord"></span></div>
+      </div>
+    </div>
+    <p class="home-record" id="homeRecord"></p>
+    <button class="btn primary big" id="startBtn"><span>Spiel starten</span><small id="startSize"></small></button>
+    <nav class="tiles" aria-label="Menü">
+      <button class="btn tile" data-go="records"><span class="ic" aria-hidden="true">🏆</span>Bestzeiten</button>
+      <button class="btn tile" data-go="stats"><span class="ic" aria-hidden="true">📊</span>Statistik</button>
+      <button class="btn tile" data-go="words"><span class="ic" aria-hidden="true">✏️</span>Wörter</button>
+      <button class="btn tile" data-go="settings"><span class="ic" aria-hidden="true">⚙️</span>Einstellungen</button>
+    </nav>
+  </section>
+
+  <!-- Records -->
+  <section id="records" class="screen" hidden>
+    <header class="bar"><button class="btn small" data-go="home">‹ Menü</button><h1>Bestzeiten</h1></header>
+    <div class="seg" id="recSeg" role="group" aria-label="Wörter pro Runde"></div>
+    <div id="recBody"></div>
+  </section>
+
+  <!-- Stats -->
+  <section id="stats" class="screen" hidden>
+    <header class="bar"><button class="btn small" data-go="home">‹ Menü</button><h1>Statistik</h1></header>
+    <div id="statsBody"></div>
+  </section>
+
+  <!-- Words -->
+  <section id="words" class="screen" hidden>
+    <header class="bar"><button class="btn small" data-go="home">‹ Menü</button><h1>Wörter</h1></header>
+    <div id="wordsBanner"></div>
+    <div class="add-row">
+      <input class="field" id="addInput" type="text" placeholder="Neues Wort" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Neues Wort">
+      <button class="btn primary" id="addBtn">Hinzufügen</button>
+    </div>
+    <p class="note">Mehrere Wörter auf einmal: mit Komma oder Leerzeichen trennen. Mit Bindestrich gibst du die Silben selbst vor, z.&nbsp;B. Blu-me.</p>
+    <h2 id="wordCount"></h2>
+    <input class="field" id="searchInput" type="search" placeholder="Wort suchen" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Wort suchen" style="width:100%">
+    <ul class="word-list" id="wordList"></ul>
+    <div class="actions">
+      <button class="btn small" id="replaceBtn">Ganze Liste ersetzen</button>
+      <button class="btn small" id="restoreBtn">Beispielwörter wiederherstellen</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="screen" hidden>
+    <header class="bar"><button class="btn small" data-go="home">‹ Menü</button><h1>Einstellungen</h1></header>
+    <h2>Wörter pro Runde</h2>
+    <div class="seg" id="sizeSeg" role="group" aria-label="Wörter pro Runde"></div>
+    <h2>Anzeige</h2>
+    <div class="panel">
+      <div class="setting">
+        <div><b>Silben unterstreichen</b><p>Jede zweite Silbe bekommt einen Strich.</p></div>
+        <button class="switch" role="switch" id="sylSwitch" aria-label="Silben unterstreichen"></button>
+      </div>
+      <div class="preview">
+        <div class="stack" data-depth="0" aria-hidden="true"><div class="card front"><span class="word" id="sylPreview"></span></div></div>
+      </div>
+      <div class="setting">
+        <div><b>Uhr im Spiel zeigen</b><p>Die Zeit läuft trotzdem mit, auch wenn die Uhr aus ist.</p></div>
+        <button class="switch" role="switch" id="clockSwitch" aria-label="Uhr im Spiel zeigen"></button>
+      </div>
+    </div>
+    <h2>Speichern</h2>
+    <p class="note" id="syncNote" style="margin-top:0"></p>
+    <h2>Zurücksetzen</h2>
+    <div class="actions" style="margin-top:0">
+      <button class="btn small danger" id="resetStatsBtn">Statistik zurücksetzen</button>
+      <button class="btn small danger" id="resetRecordsBtn">Bestzeiten löschen</button>
+    </div>
+  </section>
+</main>
+
+<!-- Game -->
+<div class="game" id="game" hidden>
+  <div class="game-top" id="gameTop">
+    <button class="btn icon-btn" id="pauseBtn" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg></button>
+    <div class="grow">
+      <div class="track"><i id="trackFill"></i></div>
+      <div class="count-label" id="countLabel"></div>
+    </div>
+    <div class="clock" id="clock">0:00</div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="stack" id="gameStack" data-depth="3">
+      <div class="card b3"></div><div class="card b2"></div><div class="card b1"></div>
+      <div class="card front" id="gameCard"><span class="word" id="gameWord"></span></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+  <div class="game-bottom" id="gameBottom">
+    <button class="btn" id="backBtn">↩ Zurück</button>
+    <span></span>
+  </div>
+  <div class="result" id="result" hidden aria-live="polite"></div>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+"use strict";
+const VOWELS = "aeiouyäöü";
+const DIPH = ["aa","ee","oo","ie","ei","ai","au","eu","äu","ey","ay"];
+const CUNITS = ["sch","ch","ck","ph","th","qu"];
+const ONSET_IN = new Set(["bl","br","dr","fl","fr","gl","gr","kl","kn","kr","pl","pr","tr","schl","schm","schn","schr","schw","zw","pfl"]);
+const ONSET_START = new Set([...ONSET_IN, "st","sp","str","spr","sk","sl","sm","sn","pf","schl"]);
+const PREFIXES = ["zer","ver","ent","auf","aus","ein","vor","mit","weg","her","hin","ge","be","er","ab","an","un"];
+function tokenize(lw){
+  const u=[]; let i=0;
+  while(i<lw.length){
+    let m=null;
+    for(const c of CUNITS){ if(lw.startsWith(c,i)){ m={t:c,v:false}; break; } }
+    if(!m){
+      const ch=lw[i];
+      if(VOWELS.includes(ch)){
+        const two=lw.substr(i,2);
+        m = DIPH.includes(two) ? {t:two,v:true} : {t:ch,v:true};
+      } else m={t:ch,v:false};
+    }
+    m.s=i; m.e=i+m.t.length; u.push(m); i=m.e;
+  }
+  return u;
+}
+function validOnset(units, set){
+  // units: consonant units before first vowel
+  if(units.length===0) return false;
+  if(units.length===1) return /^[a-zß]+$/.test(units[0].t) && units[0].t!=="ck" && units[0].t!=="x";
+  return set.has(units.map(x=>x.t).join(""));
+}
+function breaks(lw, offset, out){
+  // prefix
+  for(const p of PREFIXES){
+    if(lw.length>p.length+1 && lw.startsWith(p)){
+      const rest=lw.slice(p.length);
+      if(VOWELS.includes(rest[0])) continue;
+      const ru=tokenize(rest);
+      const fv=ru.findIndex(x=>x.v);
+      if(fv<1) continue;
+      if(!tokenize(p).some(x=>x.v)) continue;
+      const onsetSet = (p==="ge"||p==="be") ? ONSET_IN : ONSET_START;
+      if(!validOnset(ru.slice(0,fv), onsetSet)) continue;
+      out.push(offset+p.length);
+      breaks(rest, offset+p.length, out);
+      return;
+    }
+  }
+  const u=tokenize(lw);
+  const nuc=[]; u.forEach((x,i)=>{ if(x.v) nuc.push(i); });
+  for(let k=0;k<nuc.length-1;k++){
+    const a=nuc[k], b=nuc[k+1];
+    const cons=u.slice(a+1,b);
+    let pos;
+    if(cons.length===0) pos=u[b].s;
+    else if(cons.length===1) pos=cons[0].s;
+    else {
+      pos=cons[cons.length-1].s;
+      if(cons.length>=3){
+        const last2=cons.slice(-2).map(x=>x.t).join("");
+        const last3=cons.length>=4?cons.slice(-3).map(x=>x.t).join(""):"";
+        if(last3 && ONSET_IN.has(last3)) pos=cons[cons.length-3].s;
+        else if(ONSET_IN.has(last2)) pos=cons[cons.length-2].s;
+      }
+    }
+    out.push(offset+pos);
+  }
+}
+function autoSyllables(word){
+  const lw=word.toLowerCase();
+  if(lw.length!==word.length || !/[aeiouyäöü]/.test(lw)) return [word];
+  const out=[]; breaks(lw,0,out);
+  const pos=[...new Set(out)].filter(p=>p>0&&p<word.length).sort((a,b)=>a-b);
+  const parts=[]; let last=0;
+  for(const p of pos){ parts.push(word.slice(last,p)); last=p; }
+  parts.push(word.slice(last));
+  return parts.filter(Boolean);
+}
+
+/* ---------- Daten ---------- */
+const DEFAULT_VERSION = 1;
+const DEFAULT_WORDS = ("der die das und ist ein eine ich du er sie es wir ihr nicht mit auf in im zu von den dem auch so was wie aber noch nach bei hat war sind kann will mein dein sein uns mir dir mich dich ja nein hier da dann wenn weil oder schon nur sehr viel alle immer heute morgen gestern jetzt gern ganz kein wo wer warum für aus um vor über unter " +
+  "kommen gehen sagen spielen laufen lesen schreiben malen rechnen singen fahren essen trinken schlafen sehen machen haben lachen rufen helfen springen fliegen schwimmen bauen suchen finden geben nehmen wohnen kaufen " +
+  "Mama Papa Oma Opa Kind Kinder Schule Haus Hund Katze Maus Baum Ball Auto Buch Tisch Tür Fenster Sonne Mond Regen Wasser Blume Garten Freund Bruder Schwester Lehrerin Klasse Pause Tag Nacht Jahr Fahrrad Hase Vogel Fisch Pferd Brot Apfel Milch Eis Wald Straße Zimmer Bett Spiel Bild Name Hand Kopf " +
+  "groß klein gut schön neu alt lang schnell langsam laut leise warm kalt rot blau gelb grün lieb froh müde").split(" ");
+const SIZES = [25, 50, 75, 100];
+const LS_KEY = "blitzlesen.v1";
+const MAX_WORD_MS = 15000;
+const RECENT_N = 10;
+const MAX_ROUNDS = 1500;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function defaultSettings() { return { size: 50, syllables: true, timer: true }; }
+function freshConfig() {
+  return { words: DEFAULT_WORDS.map((w) => ({ w, s: null })), defaultVersion: DEFAULT_VERSION, customized: false, settings: defaultSettings(), updatedAt: 0 };
+}
+function normalizeConfig(c) {
+  const f = freshConfig();
+  c = Object.assign(f, c || {});
+  c.settings = Object.assign(defaultSettings(), c.settings || {});
+  if (!SIZES.includes(c.settings.size)) c.settings.size = 50;
+  if (!Array.isArray(c.words)) c.words = freshConfig().words;
+  c.words = c.words.filter((e) => e && typeof e.w === "string" && e.w.trim()).map((e) => ({ w: e.w, s: typeof e.s === "string" && e.s ? e.s : null }));
+  if (!c.customized && c.defaultVersion !== DEFAULT_VERSION) {
+    c.words = freshConfig().words;
+    c.defaultVersion = DEFAULT_VERSION;
+  }
+  return c;
+}
+function normalizeDev(d) {
+  d = Object.assign({ rounds: [], stats: {}, updatedAt: 0 }, d || {});
+  if (!Array.isArray(d.rounds)) d.rounds = [];
+  if (!d.stats || typeof d.stats !== "object") d.stats = {};
+  return d;
+}
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { d = null; }
+  if (!d || d.v !== 1) d = { v: 1 };
+  d.deviceId = d.deviceId || newId();
+  d.config = normalizeConfig(d.config);
+  d.mine = normalizeDev(d.mine);
+  d.others = d.others && typeof d.others === "object" ? d.others : {};
+  delete d.others[d.deviceId];
+  return d;
+}
+let S = load();
+function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { /* Speicher nicht verfügbar */ } }
+function touchConfig() { S.config.updatedAt = Date.now(); saveLocal(); queuePush("config"); }
+function touchMine() { S.mine.updatedAt = Date.now(); saveLocal(); queuePush("dev_" + S.deviceId); }
+
+function devices() { return [S.mine, ...Object.values(S.others)]; }
+function allRounds() { return devices().flatMap((d) => d.rounds || []); }
+function roundsFor(size) { return allRounds().filter((r) => r.size === size); }
+function bestFor(size, excludeId) {
+  let best = null;
+  for (const r of roundsFor(size)) if (r.id !== excludeId && (best === null || r.ms < best.ms)) best = r;
+  return best;
+}
+function combinedStats() {
+  const out = {};
+  for (const d of devices()) {
+    for (const [w, st] of Object.entries(d.stats || {})) {
+      if (!st) continue;
+      const o = out[w] || (out[w] = { n: 0, sum: 0, recent: [] });
+      o.n += st.n || 0; o.sum += st.sum || 0;
+      if (Array.isArray(st.r)) o.recent.push(...st.r);
+    }
+  }
+  return out;
+}
+
+/* ---------- Silben ---------- */
+function syllablesOf(entry) {
+  if (entry.s) {
+    const parts = entry.s.split("-").filter(Boolean);
+    if (parts.join("") === entry.w) return parts;
+  }
+  return autoSyllables(entry.w);
+}
+function wordHTML(entry, underline) {
+  return syllablesOf(entry).map((p, i) => `<span class="syl${underline && i % 2 === 1 ? " u" : ""}">${esc(p)}</span>`).join("");
+}
+function fitWord(el, card, hRatio, wRatio) {
+  const r = card.getBoundingClientRect();
+  if (!r.width) return;
+  const base = Math.max(20, r.height * (hRatio || 0.4));
+  el.style.fontSize = base + "px";
+  const w = el.offsetWidth;
+  const avail = r.width * (wRatio || 0.84);
+  if (w > avail) el.style.fontSize = (base * avail / w) + "px";
+}
+
+/* ---------- Formatierung ---------- */
+function fmtTime(ms) {
+  const t = Math.round(ms / 100);
+  const m = Math.floor(t / 600), s = Math.floor((t % 600) / 10), d = t % 10;
+  return `${m}:${String(s).padStart(2, "0")},${d}`;
+}
+function fmtClock(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+function fmtSec(ms) { return (ms / 1000).toFixed(1).replace(".", ",") + " s"; }
+function fmtDate(ts) {
+  const d = new Date(ts), now = new Date();
+  const opts = { day: "numeric", month: "short" };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString("de-DE", opts);
+}
+
+/* ---------- Navigation ---------- */
+let current = "home";
+const renderers = {};
+function go(name) {
+  current = name;
+  document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== name; });
+  (renderers[name] || (() => {}))();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-go]");
+  if (b) go(b.dataset.go);
+});
+
+/* ---------- Startseite ---------- */
+renderers.home = function () {
+  const size = S.config.settings.size;
+  const heroEntry = { w: "Turbolesen", s: "Tur-bo-le-sen" };
+  $("heroWord").innerHTML = wordHTML(heroEntry, S.config.settings.syllables);
+  fitWord($("heroWord"), $("heroCard"), 0.3, 0.82);
+  $("startSize").textContent = `${size} Wörter`;
+  const best = bestFor(size);
+  $("homeRecord").innerHTML = best ? `Rekord bei ${size} Wörtern: <b>${fmtTime(best.ms)}</b>` : `Bei ${size} Wörtern gibt es noch keinen Rekord.`;
+};
+$("startBtn").addEventListener("click", () => startGame());
+
+/* ---------- Bestzeiten ---------- */
+let recSize = null;
+renderers.records = function () {
+  if (!SIZES.includes(recSize)) recSize = S.config.settings.size;
+  const seg = $("recSeg");
+  seg.innerHTML = SIZES.map((n) => `<button data-size="${n}" aria-pressed="${n === recSize}">${n}</button>`).join("");
+  seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { recSize = +b.dataset.size; renderers.records(); }));
+  const rounds = roundsFor(recSize).slice().sort((a, b) => a.at - b.at);
+  const body = $("recBody");
+  if (!rounds.length) {
+    body.innerHTML = `<div class="empty"><p>Noch keine Runde mit ${recSize} Wörtern. Spiel eine, dann steht hier deine erste Zeit.</p><button class="btn primary" id="recPlay">Runde mit ${recSize} Wörtern starten</button></div>`;
+    $("recPlay").addEventListener("click", () => startGame(recSize));
+    return;
+  }
+  const latest = rounds[rounds.length - 1];
+  const top = rounds.slice().sort((a, b) => a.ms - b.ms).slice(0, 10);
+  const medals = ["🥇", "🥈", "🥉"];
+  let html = `<h2>Die 10 besten Zeiten</h2><ol class="rank-list">` + top.map((r, i) =>
+    `<li class="${r.id === latest.id ? "latest" : ""}"><span class="pos">${medals[i] || (i + 1) + "."}</span><span class="time">${fmtTime(r.ms)}</span><span class="date">${fmtDate(r.at)}</span></li>`).join("") + `</ol>`;
+  const recent = rounds.slice(-20);
+  if (recent.length >= 2) {
+    const best = top[0];
+    const max = Math.max(...recent.map((r) => r.ms));
+    const W = 320, H = 130, gap = 4, bw = Math.min(26, (W - gap * (recent.length - 1)) / recent.length);
+    const bars = recent.map((r, i) => {
+      const h = Math.max(4, (r.ms / max) * (H - 6));
+      const fill = r.id === best.id ? "var(--yellow)" : "var(--blue)";
+      const op = r.id === best.id ? 1 : 0.55;
+      return `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}" opacity="${op}"><title>${fmtTime(r.ms)}, ${esc(fmtDate(r.at))}</title></rect>`;
+    }).join("");
+    html += `<h2>Die letzten ${recent.length} Runden</h2><div class="panel chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Zeiten der letzten Runden">${bars}</svg><p class="note">Kürzerer Balken heißt schneller. Gelb ist der Rekord.</p></div>`;
+  }
+  body.innerHTML = html;
+};
+
+/* ---------- Statistik ---------- */
+let statSlowFirst = true;
+renderers.stats = function () {
+  const cs = combinedStats();
+  const rounds = allRounds();
+  const totalWords = rounds.reduce((a, r) => a + (r.size || 0), 0);
+  const read = [], unread = [];
+  for (const e of S.config.words) {
+    const st = cs[e.w];
+    if (st && st.recent.length) read.push({ e, avg: mean(st.recent), n: st.n });
+    else unread.push(e);
+  }
+  read.sort((a, b) => statSlowFirst ? b.avg - a.avg : a.avg - b.avg);
+  const body = $("statsBody");
+  let html = `<div class="summary"><div><b>${rounds.length}</b><span>Runden gespielt</span></div><div><b>${totalWords}</b><span>Wörter gelesen</span></div></div>`;
+  if (!read.length) {
+    html += `<div class="empty"><p>Nach der ersten Runde siehst du hier, wie lange jedes Wort dauert.</p><button class="btn primary" id="statPlay">Spiel starten</button></div>`;
+    body.innerHTML = html;
+    $("statPlay").addEventListener("click", () => startGame());
+    return;
+  }
+  const maxAvg = Math.max(...read.map((x) => x.avg));
+  html += `<h2>Lesezeit pro Wort</h2>
+    <div class="seg" id="sortSeg" role="group" aria-label="Sortierung" style="margin-bottom:12px">
+      <button data-slow="1" aria-pressed="${statSlowFirst}">Langsamste oben</button>
+      <button data-slow="0" aria-pressed="${!statSlowFirst}">Schnellste oben</button>
+    </div>
+    <p class="note" style="margin:0 0 12px">Durchschnitt der letzten ${RECENT_N} Male. Langsame Wörter kommen im Spiel öfter dran.</p>
+    <ul class="stat-list">` + read.map((x) =>
+      `<li><span class="w word-inline">${wordHTML(x.e, S.config.settings.syllables)}</span><span class="t">${fmtSec(x.avg)}</span><span class="meter"><i style="width:${Math.max(3, x.avg / maxAvg * 100).toFixed(1)}%"></i></span><span class="n">${x.n}× gelesen</span></li>`).join("") + `</ul>`;
+  if (unread.length) {
+    html += `<h2>Noch nicht gelesen (${unread.length})</h2><div class="chips">` + unread.map((e) => `<span class="chip">${esc(e.w)}</span>`).join("") + `</div>`;
+  }
+  body.innerHTML = html;
+  $("sortSeg").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { statSlowFirst = b.dataset.slow === "1"; renderers.stats(); }));
+};
+
+/* ---------- Wörter ---------- */
+function parseWords(text) {
+  const out = [];
+  for (let tok of text.split(/[\s,;]+/)) {
+    tok = tok.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+    if (!tok) continue;
+    if (tok.includes("-")) {
+      const parts = tok.split("-").filter(Boolean);
+      const w = parts.join("");
+      if (w) out.push({ w, s: parts.length > 1 ? parts.join("-") : null });
+    } else out.push({ w: tok, s: null });
+  }
+  return out;
+}
+function addWords(list) {
+  const have = new Set(S.config.words.map((e) => e.w));
+  let added = 0;
+  for (const e of list) {
+    if (have.has(e.w)) continue;
+    if (e.s && autoSyllables(e.w).join("-") === e.s) e.s = null;
+    S.config.words.push(e); have.add(e.w); added++;
+  }
+  if (added) { S.config.customized = true; touchConfig(); }
+  return added;
+}
+renderers.words = function () {
+  const words = S.config.words;
+  $("wordsBanner").innerHTML = S.config.customized ? "" :
+    `<div class="banner"><p>Das sind Beispielwörter. Ersetze sie durch die Wörter vom Schulblatt.</p><button class="btn small primary" id="bannerReplace">Ganze Liste ersetzen</button></div>`;
+  if (!S.config.customized) $("bannerReplace").addEventListener("click", openReplace);
+  $("wordCount").textContent = words.length === 1 ? "1 Wort" : `${words.length} Wörter`;
+  $("searchInput").hidden = words.length < 15;
+  renderWordList();
+};
+function renderWordList() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  const list = S.config.words
+    .map((e, i) => ({ e, i }))
+    .filter((x) => !q || x.e.w.toLowerCase().includes(q))
+    .sort((a, b) => a.e.w.localeCompare(b.e.w, "de", { sensitivity: "base" }));
+  const ul = $("wordList");
+  if (!S.config.words.length) {
+    ul.innerHTML = `<li style="grid-column:1/-1" class="empty">Noch keine Wörter. Tippe oben ein Wort ein und tippe auf „Hinzufügen“.</li>`;
+    return;
+  }
+  ul.innerHTML = list.map((x) => {
+    const parts = syllablesOf(x.e).map(esc).join(`<span class="hy">-</span>`);
+    return `<li><button data-i="${x.i}"><span>${parts}</span>${x.e.s ? `<span class="tag">von Hand</span>` : ""}</button></li>`;
+  }).join("") || `<li style="grid-column:1/-1" class="empty">Kein Wort gefunden.</li>`;
+}
+$("wordList").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-i]");
+  if (b) openEditWord(+b.dataset.i);
+});
+$("searchInput").addEventListener("input", renderWordList);
+function doAdd() {
+  const input = $("addInput");
+  const list = parseWords(input.value);
+  if (!list.length) { input.focus(); return; }
+  const n = addWords(list);
+  input.value = "";
+  renderers.words();
+  const skipped = list.length - n;
+  if (skipped > 0) {
+    toastDialog(n === 0 ? "Schon da" : "Hinzugefügt",
+      n === 0 ? (list.length === 1 ? "Dieses Wort ist schon in der Liste." : "Diese Wörter sind schon in der Liste.")
+              : `${n} neu, ${skipped} ${skipped === 1 ? "war" : "waren"} schon in der Liste.`);
+  }
+}
+$("addBtn").addEventListener("click", doAdd);
+$("addInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doAdd(); } });
+
+function openEditWord(i) {
+  const entry = S.config.words[i];
+  if (!entry) return;
+  const auto = autoSyllables(entry.w).join("-");
+  openDialog(`
+    <h3>Wort bearbeiten</h3>
+    <label for="edW">Wort</label>
+    <input class="field" id="edW" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(entry.w)}">
+    <div class="label-row"><label for="edS">Silben</label><button class="link-btn" id="edAuto">Automatisch trennen</button></div>
+    <input class="field" id="edS" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(entry.s || auto)}">
+    <p class="note">Trenne die Silben mit Bindestrichen, z.&nbsp;B. Schmet-ter-ling.</p>
+    <p class="err" id="edErr"></p>
+    <div class="btns">
+      <button class="btn small" id="edCancel">Abbrechen</button>
+      <button class="btn small primary" id="edSave">Speichern</button>
+    </div>
+    <div style="text-align:center;margin-top:10px"><button class="link-btn" id="edDel" style="color:var(--red)">Wort löschen</button></div>`);
+  $("edCancel").addEventListener("click", () => closeDialog());
+  $("edW").addEventListener("input", () => {
+    const w = $("edW").value.trim().replace(/-/g, "");
+    if (w) $("edS").value = autoSyllables(w).join("-");
+  });
+  $("edAuto").addEventListener("click", () => {
+    const w = $("edW").value.trim().replace(/-/g, "");
+    $("edS").value = w ? autoSyllables(w).join("-") : "";
+  });
+  $("edDel").addEventListener("click", () => {
+    S.config.words.splice(i, 1);
+    S.config.customized = true; touchConfig();
+    closeDialog(); renderers.words();
+  });
+  $("edSave").addEventListener("click", () => {
+    const w = $("edW").value.trim().replace(/-/g, "");
+    let s = $("edS").value.trim().replace(/\s+/g, "");
+    if (!w) { $("edErr").textContent = "Das Wort darf nicht leer sein."; return; }
+    if (/\s/.test(w)) { $("edErr").textContent = "Bitte nur ein Wort ohne Leerzeichen."; return; }
+    if (S.config.words.some((x, j) => j !== i && x.w === w)) { $("edErr").textContent = "Dieses Wort ist schon in der Liste."; return; }
+    const parts = s.split("-").filter(Boolean);
+    if (parts.join("") !== w) { $("edErr").textContent = "Die Silben müssen zusammen genau das Wort ergeben."; return; }
+    s = parts.join("-");
+    if (s === autoSyllables(w).join("-") || parts.length < 2 && s === w) s = null;
+    if (entry.w !== w && S.mine.stats[entry.w] && !S.mine.stats[w]) { S.mine.stats[w] = S.mine.stats[entry.w]; delete S.mine.stats[entry.w]; touchMine(); }
+    S.config.words[i] = { w, s };
+    S.config.customized = true; touchConfig();
+    closeDialog(); renderers.words();
+  });
+}
+function openReplace() {
+  openDialog(`
+    <h3>Ganze Liste ersetzen</h3>
+    <p>Füge hier alle Wörter ein, z.&nbsp;B. eins pro Zeile. Die bisherige Liste wird dabei ersetzt.</p>
+    <textarea class="field" id="repText" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="und&#10;der&#10;Blu-me"></textarea>
+    <p class="err" id="repErr"></p>
+    <div class="btns">
+      <button class="btn small" id="repCancel">Abbrechen</button>
+      <button class="btn small primary" id="repOk">Liste ersetzen</button>
+    </div>`);
+  $("repCancel").addEventListener("click", closeDialog);
+  $("repOk").addEventListener("click", () => {
+    const list = parseWords($("repText").value);
+    if (!list.length) { $("repErr").textContent = "Füge mindestens ein Wort ein."; return; }
+    const seen = new Set(), words = [];
+    for (const e of list) {
+      if (seen.has(e.w)) continue;
+      seen.add(e.w);
+      if (e.s && autoSyllables(e.w).join("-") === e.s) e.s = null;
+      words.push(e);
+    }
+    S.config.words = words; S.config.customized = true; touchConfig();
+    closeDialog(); renderers.words();
+  });
+}
+$("replaceBtn").addEventListener("click", openReplace);
+$("restoreBtn").addEventListener("click", async () => {
+  if (!(await confirmDialog("Beispielwörter wiederherstellen?", "Deine eigene Wortliste wird durch die Beispielwörter ersetzt. Die Statistik bleibt erhalten.", "Wiederherstellen"))) return;
+  S.config.words = freshConfig().words; S.config.customized = false; S.config.defaultVersion = DEFAULT_VERSION;
+  touchConfig(); renderers.words();
+});
+
+/* ---------- Einstellungen ---------- */
+renderers.settings = function () {
+  const st = S.config.settings;
+  const seg = $("sizeSeg");
+  seg.innerHTML = SIZES.map((n) => `<button data-size="${n}" aria-pressed="${n === st.size}">${n}</button>`).join("");
+  seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { st.size = +b.dataset.size; touchConfig(); renderers.settings(); }));
+  $("sylSwitch").setAttribute("aria-checked", String(!!st.syllables));
+  $("clockSwitch").setAttribute("aria-checked", String(!!st.timer));
+  $("sylPreview").innerHTML = wordHTML({ w: "Schmetterling", s: null }, st.syllables);
+  renderSyncNote();
+};
+$("sylSwitch").addEventListener("click", () => { S.config.settings.syllables = !S.config.settings.syllables; touchConfig(); renderers.settings(); });
+$("clockSwitch").addEventListener("click", () => { S.config.settings.timer = !S.config.settings.timer; touchConfig(); renderers.settings(); });
+$("resetStatsBtn").addEventListener("click", async () => {
+  if (await confirmDialog("Statistik zurücksetzen?", "Die Lesezeiten aller Wörter werden gelöscht, auf allen Geräten. Die Bestzeiten bleiben.", "Zurücksetzen")) resetData(true, false);
+});
+$("resetRecordsBtn").addEventListener("click", async () => {
+  if (await confirmDialog("Bestzeiten löschen?", "Alle gespielten Runden und Rekorde werden gelöscht, auf allen Geräten. Die Statistik der Wörter bleibt.", "Löschen")) resetData(false, true);
+});
+function resetData(stats, rounds) {
+  const now = Date.now();
+  const clear = (d) => { if (stats) d.stats = {}; if (rounds) d.rounds = []; d.updatedAt = now; };
+  clear(S.mine);
+  for (const [id, d] of Object.entries(S.others)) { clear(d); queuePush("dev_" + id); }
+  saveLocal(); queuePush("dev_" + S.deviceId);
+  renderers.settings();
+}
+
+/* ---------- Dialoge ---------- */
+let dialogResolve = null;
+function openDialog(html) {
+  $("dialog").innerHTML = html;
+  $("overlay").hidden = false;
+  const f = $("dialog").querySelector("input, textarea, button.primary");
+  if (f) setTimeout(() => f.focus(), 30);
+}
+function closeDialog(val) {
+  $("overlay").hidden = true;
+  $("dialog").innerHTML = "";
+  if (dialogResolve) { const r = dialogResolve; dialogResolve = null; r(!!val); }
+}
+function confirmDialog(title, text, okLabel) {
+  return new Promise((resolve) => {
+    openDialog(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btns"><button class="btn small" id="cfNo">Abbrechen</button><button class="btn small primary" id="cfYes">${esc(okLabel)}</button></div>`);
+    dialogResolve = resolve;
+    $("cfNo").addEventListener("click", () => closeDialog(false));
+    $("cfYes").addEventListener("click", () => closeDialog(true));
+  });
+}
+function toastDialog(title, text) {
+  openDialog(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btns"><button class="btn small primary" id="tdOk">OK</button></div>`);
+  $("tdOk").addEventListener("click", () => closeDialog());
+}
+$("overlay").addEventListener("click", (e) => { if (e.target === $("overlay") && $("game").hidden) closeDialog(false); });
+
+/* ---------- Wortauswahl ---------- */
+function pickWords(size) {
+  const pool = S.config.words.slice();
+  if (!pool.length) return [];
+  const cs = combinedStats();
+  const avg = new Map(), known = [];
+  for (const e of pool) {
+    const st = cs[e.w];
+    if (st && st.recent.length) { const v = mean(st.recent); avg.set(e.w, v); known.push(v); }
+  }
+  known.sort((a, b) => a - b);
+  const med = known.length ? known[Math.floor(known.length / 2)] : 1;
+  const weight = (e) => {
+    const v = avg.get(e.w);
+    if (v == null) return 1.3;
+    return Math.min(3, Math.max(0.6, Math.pow(v / med, 1.5)));
+  };
+  const out = [];
+  while (out.length < size) {
+    const keyed = pool.map((e) => ({ e, k: Math.pow(Math.random(), 1 / weight(e)) })).sort((a, b) => b.k - a.k);
+    out.push(...keyed.slice(0, size - out.length).map((x) => x.e));
+  }
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  for (let i = 1; i < out.length; i++) {
+    if (out[i].w !== out[i - 1].w) continue;
+    for (let j = 0; j < out.length; j++) {
+      const w = out[i].w;
+      if (out[j].w !== w && (j === 0 || out[j - 1].w !== w) && (j === out.length - 1 || out[j + 1].w !== w)) { [out[i], out[j]] = [out[j], out[i]]; break; }
+    }
+  }
+  return out;
+}
+
+/* ---------- Spiel ---------- */
+const G = { running: false, counting: false, paused: false, list: [], times: [], idx: 0, t0: 0, shownAt: 0, pauseAt: 0, lastTap: 0, timers: [], clockText: "" };
+
+function startGame(sizeOverride) {
+  closeDialog();
+  stopConfetti();
+  if (!S.config.words.length) {
+    toastDialog("Keine Wörter", "Füge zuerst unter „Wörter“ ein paar Wörter hinzu.");
+    return;
+  }
+  const size = sizeOverride || S.config.settings.size;
+  G.list = pickWords(size);
+  G.times = new Array(G.list.length).fill(0);
+  G.idx = 0; G.running = false; G.paused = false; G.counting = true; G.lastTap = 0;
+  $("game").hidden = false;
+  document.body.classList.add("noscroll");
+  $("result").hidden = true;
+  $("stage").hidden = false; $("gameTop").hidden = false; $("gameBottom").hidden = false;
+  $("clock").hidden = !S.config.settings.timer;
+  $("clock").textContent = "0:00"; G.clockText = "0:00";
+  $("trackFill").style.width = "0%";
+  $("countLabel").textContent = `0 von ${G.list.length}`;
+  $("gameStack").dataset.depth = String(Math.min(3, G.list.length - 1));
+  $("backBtn").disabled = true;
+  $("hint").textContent = "Mach dich bereit …";
+  let n = 3;
+  const showCount = () => {
+    $("gameWord").className = "countdown";
+    $("gameWord").style.fontSize = "";
+    $("gameWord").textContent = String(n);
+  };
+  showCount();
+  const stepCount = () => {
+    if (!G.counting) return;
+    if (G.paused) { G.timers.push(setTimeout(stepCount, 200)); return; }
+    n--;
+    if (n > 0) { showCount(); G.timers.push(setTimeout(stepCount, 700)); }
+    else beginRound();
+  };
+  G.timers.push(setTimeout(stepCount, 700));
+}
+function beginRound() {
+  G.counting = false; G.running = true;
+  $("gameWord").className = "word";
+  G.t0 = performance.now(); G.shownAt = G.t0;
+  showWord(0);
+  requestAnimationFrame(tick);
+}
+function showWord(i) {
+  const entry = G.list[i];
+  const w = $("gameWord");
+  w.innerHTML = wordHTML(entry, S.config.settings.syllables);
+  fitWord(w, $("gameCard"), 0.4, 0.84);
+  const n = G.list.length;
+  $("countLabel").textContent = `${i + 1} von ${n}`;
+  $("trackFill").style.width = (i / n * 100).toFixed(1) + "%";
+  $("gameStack").dataset.depth = String(Math.min(3, n - i - 1));
+  $("backBtn").disabled = i === 0;
+  $("hint").textContent = i === 0 ? "Tippe auf den Bildschirm, wenn du das Wort gelesen hast." : "";
+}
+function flyOut() {
+  if (reduceMotion()) return;
+  const card = $("gameCard");
+  const fly = card.cloneNode(true);
+  fly.removeAttribute("id");
+  fly.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  fly.className = "card fly";
+  $("gameStack").appendChild(fly);
+  fly.addEventListener("animationend", () => fly.remove());
+  setTimeout(() => fly.remove(), 400);
+}
+function next() {
+  if (!G.running || G.paused) return;
+  const now = performance.now();
+  if (now - G.lastTap < 140) return;
+  G.lastTap = now;
+  G.times[G.idx] += now - G.shownAt;
+  flyOut();
+  if (G.idx >= G.list.length - 1) { finish(now); return; }
+  G.idx++; G.shownAt = now;
+  showWord(G.idx);
+}
+function back() {
+  if (!G.running || G.paused || G.idx === 0) return;
+  const now = performance.now();
+  G.times[G.idx - 1] += now - G.shownAt;
+  G.times[G.idx] = 0;
+  G.idx--; G.shownAt = now; G.lastTap = now;
+  showWord(G.idx);
+  const card = $("gameCard");
+  card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+}
+function tick() {
+  if (!G.running) return;
+  if (!G.paused && S.config.settings.timer) {
+    const t = fmtClock(performance.now() - G.t0);
+    if (t !== G.clockText) { G.clockText = t; $("clock").textContent = t; }
+  }
+  requestAnimationFrame(tick);
+}
+function pause() {
+  if ((!G.running && !G.counting) || G.paused) return;
+  G.paused = true; G.pauseAt = performance.now();
+  openDialog(`<h3>Pause</h3><p>Die Uhr ist angehalten.</p><div class="btns"><button class="btn small danger" id="psQuit">Runde abbrechen</button><button class="btn small primary" id="psGo">Weiterspielen</button></div>`);
+  $("psGo").addEventListener("click", resume);
+  $("psQuit").addEventListener("click", quitGame);
+}
+function resume() {
+  if (!G.paused) return;
+  const d = performance.now() - G.pauseAt;
+  G.t0 += d; G.shownAt += d; G.paused = false; G.lastTap = performance.now();
+  closeDialog();
+}
+function quitGame() {
+  stopConfetti();
+  G.running = false; G.counting = false; G.paused = false;
+  G.timers.forEach(clearTimeout); G.timers = [];
+  closeDialog();
+  $("game").hidden = true;
+  document.body.classList.remove("noscroll");
+  go("home");
+}
+function recordRound(total) {
+  const r = { id: newId(), size: G.list.length, at: Date.now(), ms: Math.round(total) };
+  S.mine.rounds.push(r);
+  if (S.mine.rounds.length > MAX_ROUNDS) S.mine.rounds.splice(0, S.mine.rounds.length - MAX_ROUNDS);
+  G.list.forEach((e, i) => {
+    const t = Math.round(Math.min(G.times[i], MAX_WORD_MS));
+    if (t <= 0) return;
+    const st = S.mine.stats[e.w] || (S.mine.stats[e.w] = { n: 0, sum: 0, r: [] });
+    st.n++; st.sum += t; st.r.push(t);
+    if (st.r.length > RECENT_N) st.r.splice(0, st.r.length - RECENT_N);
+  });
+  touchMine();
+  return r;
+}
+function finish(now) {
+  G.running = false;
+  const total = now - G.t0;
+  const r = recordRound(total);
+  const prev = bestFor(r.size, r.id);
+  const isRecord = !prev || r.ms < prev.ms;
+  const sorted = roundsFor(r.size).slice().sort((a, b) => a.ms - b.ms);
+  const rank = sorted.findIndex((x) => x.id === r.id) + 1;
+  const slow = G.list.map((e, i) => ({ e, t: G.times[i] })).sort((a, b) => b.t - a.t);
+  const seen = new Set(), slowTop = [];
+  for (const x of slow) { if (seen.has(x.e.w)) continue; seen.add(x.e.w); slowTop.push(x); if (slowTop.length === 3) break; }
+
+  let title, sub;
+  if (!prev) { title = "Deine erste Zeit!"; sub = `bei ${r.size} Wörtern`; }
+  else if (isRecord) { title = "Neuer Rekord!"; sub = `${fmtSec(prev.ms - r.ms).replace(" s", " Sekunden")} schneller als vorher`; }
+  else { title = "Geschafft!"; sub = `Rekord: ${fmtTime(prev.ms)}, Platz ${rank} von ${sorted.length}`; }
+
+  $("stage").hidden = true; $("gameBottom").hidden = true; $("gameTop").hidden = true;
+  const res = $("result");
+  res.innerHTML = `
+    <h2 class="${isRecord ? "rec" : ""}">${esc(title)}</h2>
+    <div class="stack" data-depth="2"><div class="card b3"></div><div class="card b2"></div><div class="card b1"></div>
+      <div class="card front"><span class="big-time">${fmtTime(r.ms)}</span></div></div>
+    <p class="sub">${esc(sub)}</p>
+    <div class="slow"><p>Am längsten hat gedauert:</p><div class="chips">${slowTop.map((x) => `<span class="chip">${esc(x.e.w)}<small>${fmtSec(x.t)}</small></span>`).join("")}</div></div>
+    <div class="row">
+      <button class="btn primary" id="againBtn">Nochmal spielen</button>
+      <button class="btn" id="menuBtn">Zum Menü</button>
+    </div>`;
+  res.hidden = false;
+  $("againBtn").addEventListener("click", () => startGame(r.size));
+  $("menuBtn").addEventListener("click", quitGame);
+  setTimeout(() => $("againBtn") && $("againBtn").focus({ preventScroll: true }), 50);
+  if (isRecord) confetti();
+}
+
+$("game").addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button, .result")) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  next();
+});
+$("backBtn").addEventListener("click", back);
+$("pauseBtn").addEventListener("click", pause);
+document.addEventListener("keydown", (e) => {
+  if ($("game").hidden) return;
+  if (!$("overlay").hidden) {
+    if (e.key === "Escape" && G.paused) resume();
+    return;
+  }
+  if (!G.running) return;
+  if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next(); }
+  else if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); back(); }
+  else if (e.key === "Escape") { e.preventDefault(); pause(); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && (G.running || G.counting) && !G.paused) pause(); });
+window.addEventListener("resize", () => {
+  if (G.running) fitWord($("gameWord"), $("gameCard"), 0.4, 0.84);
+  if (current === "home") fitWord($("heroWord"), $("heroCard"), 0.3, 0.82);
+});
+
+/* ---------- Konfetti ---------- */
+let confettiRun = 0;
+function stopConfetti() { confettiRun++; $("confetti").hidden = true; }
+function confetti() {
+  if (reduceMotion()) return;
+  const run = ++confettiRun;
+  const c = $("confetti");
+  c.hidden = false;
+  const dpr = window.devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  const ctx = c.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const cs = getComputedStyle(document.documentElement);
+  const colors = [cs.getPropertyValue("--yellow"), cs.getPropertyValue("--blue"), cs.getPropertyValue("--red"), "#4CB86A"].map((s) => s.trim() || "#FFC72C");
+  const parts = Array.from({ length: 140 }, () => ({
+    x: innerWidth / 2 + (Math.random() - 0.5) * innerWidth * 0.3, y: innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 13 - 4,
+    w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+    col: colors[Math.floor(Math.random() * colors.length)],
+  }));
+  const start = performance.now();
+  const frame = (t) => {
+    if (run !== confettiRun) { ctx.clearRect(0, 0, innerWidth, innerHeight); return; }
+    const el = t - start;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of parts) {
+      p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - el / 2600);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (el < 2600) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, innerWidth, innerHeight); c.hidden = true; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Abgleich zwischen Geräten ---------- */
+const sync = { col: null, status: "local", timers: {}, busy: {}, again: {}, retried: {} };
+function renderSyncNote() {
+  const el = $("syncNote");
+  if (!el) return;
+  el.textContent = {
+    local: "Wörter, Zeiten und Statistik werden auf diesem Gerät gespeichert.",
+    connecting: "Verbinde mit deinem Claude-Konto …",
+    offline: "Gerade keine Verbindung. Alles wird auf diesem Gerät gespeichert und später abgeglichen.",
+    on: "Wörter, Zeiten und Statistik werden mit deinem Claude-Konto auf allen deinen Geräten abgeglichen.",
+  }[sync.status];
+}
+function queuePush(docId) {
+  if (!sync.col) return;
+  clearTimeout(sync.timers[docId]);
+  sync.timers[docId] = setTimeout(() => doPush(docId), 800);
+}
+function bodyFor(docId) {
+  if (docId === "config") return clone(S.config);
+  const dev = docId.slice(4);
+  if (dev === S.deviceId) return clone(S.mine);
+  return S.others[dev] ? clone(S.others[dev]) : null;
+}
+async function doPush(docId) {
+  if (!sync.col) return;
+  if (sync.busy[docId]) { sync.again[docId] = true; return; }
+  const body = bodyFor(docId);
+  if (!body) return;
+  sync.busy[docId] = true;
+  try {
+    await sync.col.doc(docId).set(body);
+    sync.retried[docId] = false;
+    if (sync.status !== "on") { sync.status = "on"; renderSyncNote(); }
+  } catch (e) {
+    if (e && e.code === "unavailable" && !sync.retried[docId]) {
+      sync.retried[docId] = true;
+      setTimeout(() => queuePush(docId), 1500 + Math.random() * 2000);
+    } else if (e && (e.code === "revoked" || e.code === "invalid_argument" || e.code === "not_granted")) {
+      sync.col = null; sync.status = "local"; renderSyncNote();
+    }
+  } finally {
+    sync.busy[docId] = false;
+    if (sync.again[docId]) { sync.again[docId] = false; queuePush(docId); }
+  }
+}
+function applyRemote(docs, initial) {
+  let changed = false, sawConfig = false, sawMine = false;
+  const pushes = [];
+  for (const d of docs) {
+    if (!d || !d.exists) continue;
+    const data = d.data();
+    if (!data) continue;
+    const at = +data.updatedAt || 0;
+    if (d.id === "config") {
+      sawConfig = true;
+      if (at > S.config.updatedAt) { S.config = normalizeConfig(clone(data)); changed = true; }
+      else if (initial && S.config.updatedAt > at) pushes.push("config");
+    } else if (d.id.startsWith("dev_")) {
+      const dev = d.id.slice(4);
+      if (dev === S.deviceId) {
+        sawMine = true;
+        if (at > S.mine.updatedAt) { S.mine = normalizeDev(clone(data)); changed = true; }
+        else if (initial && S.mine.updatedAt > at) pushes.push(d.id);
+      } else {
+        const cur = S.others[dev];
+        if (!cur || at > (+cur.updatedAt || 0)) { S.others[dev] = normalizeDev(clone(data)); changed = true; }
+        else if (initial && (+cur.updatedAt || 0) > at) pushes.push(d.id);
+      }
+    }
+  }
+  if (initial) {
+    if (!sawConfig && S.config.updatedAt > 0) pushes.push("config");
+    if (!sawMine && S.mine.updatedAt > 0) pushes.push("dev_" + S.deviceId);
+    setTimeout(() => pushes.forEach(queuePush), 0);
+  }
+  if (changed) {
+    saveLocal();
+    if (!G.running && !G.counting && $("game").hidden && $("overlay").hidden) (renderers[current] || (() => {}))();
+  }
+}
+async function initSync() {
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const col = db.collection("data/users/" + id);
+    sync.status = "connecting"; renderSyncNote();
+    const timer = setTimeout(() => { if (sync.status === "connecting") { sync.status = "offline"; renderSyncNote(); } }, 10000);
+    let snap;
+    try { snap = await col.get(); }
+    catch (e) { clearTimeout(timer); sync.status = "local"; renderSyncNote(); return; }
+    clearTimeout(timer);
+    sync.col = col;
+    sync.status = "on"; renderSyncNote();
+    applyRemote(snap.docs, true);
+    col.onSnapshot((s) => applyRemote(s.docs, false), () => {});
+  } catch (e) {
+    sync.status = "local"; renderSyncNote();
+  }
+}
+
+/* ---------- Start ---------- */
+go("home");
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (current === "home") renderers.home(); });
+initSync();
+</script>
+</body>
+</html>
